@@ -1,0 +1,54 @@
+# Backend de la web pública 2: API PHP (Apache) + MySQL 8.4.
+#
+#   docker compose up -d --build            -> API y base de datos
+#   docker compose up -d database           -> solo MySQL (para ejecutar PHP en tu equipo)
+#
+# Las variables se leen del fichero .env de esta carpeta.
+name: web-publica2
+
+services:
+  database:
+    image: mysql:8.4
+    container_name: web-publica2-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?Define DB_NAME en .env}
+      MYSQL_USER: ${DB_USER:?Define DB_USER en .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      # Solo accesible desde este equipo, en el puerto 3307 para no chocar con otro MySQL.
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    container_name: web-publica2-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: database
+      DB_PORT: 3306
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - documents_data:/var/www/backend/storage/documents
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/public/v1/health') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  mysql_data:
+  documents_data:

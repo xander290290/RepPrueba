@@ -1,0 +1,17 @@
+# Configuracion local con secretos: solo se versiona .env.example
+.env
+
+# Entorno virtual
+.venv/
+venv/
+
+# Ficheros generados por Python y pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

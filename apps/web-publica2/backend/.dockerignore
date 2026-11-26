@@ -1,0 +1,9 @@
+.env
+.git
+.gitignore
+.vscode
+.idea
+storage/documents/*
+!storage/documents/.gitkeep
+docker-compose.yml
+README.md

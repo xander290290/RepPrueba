@@ -1,0 +1,12 @@
+# Configuración local con secretos: solo se versiona .env.example
+.env
+
+# Documentos subidos desde el backoffice
+storage/documents/*
+!storage/documents/.gitkeep
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

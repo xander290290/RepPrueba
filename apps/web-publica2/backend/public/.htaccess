@@ -1,0 +1,8 @@
+# Para Apache con AllowOverride activado: envía todas las rutas a index.php
+# y conserva la cabecera Authorization (necesaria para el backoffice).
+CGIPassAuth On
+
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
